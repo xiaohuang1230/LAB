@@ -1,0 +1,70 @@
+实验设备管理系统 | 使用说明（A 基础信息与数据层 + B 借还工作台）
+==============================================================
+
+一、立即演示（无需安装 Qt、Python 或编译器）
+
+用 Edge 或 Chrome 双击打开 index.html，右上角显示“演示模式”。界面包含 A 的项目与人员、设备台账，以及 B 的借还工作台、借用记录、逾期提醒、项目统计、数据导出。
+初始数据为 5 个项目、15 名成员、30 台设备和 54 条借用记录，数据仅保存在当前浏览器 localStorage。移动文件或更换浏览器后可能看不到原来的操作；左下角“重置演示数据”可按当天重新生成案例并清空当前演示操作。演示模式同样支持 A 页面新增/修改项目、人员和设备。
+
+建议答辩顺序
+A 部分：
+1. 进入“项目与人员”，登记一个新项目；登记人员并编辑为该项目负责人；查看项目卡片上的负责人、设备数和人员数。
+2. 在“人员名册”按项目筛选或搜索，修改人员角色与电话。
+3. 进入“设备台账”，登记新设备并尝试重复编号（界面/数据层会拒绝）；搜索设备名称、编号或型号，按项目、状态、借用人员组合筛选。
+4. 打开一台借出设备的编辑窗口，可见状态只读、归属项目锁定；台账同时显示归属项目、当前使用项目、借用人、预计归还日期及逾期提示。
+B 部分：
+5. 进入“借还工作台”，登记一笔跨项目借用，确认出借项目自动取自设备归属且借入项目不能与出借方相同。
+6. 提交后在借用记录查看详情；再次打开登记窗口可验证已借设备不可选，直接提交重复借用会被 C++ 拒绝。
+7. 在“逾期提醒”中选择记录归还，分别验证正常、损坏、丢失对设备状态的影响，核对借用中、可借、维修/报废数量变化。
+8. “项目统计”展示自有、当前借入、当前借出、逾期应还、逾期待收；点“导出统计”下载项目汇总。
+9. “数据导出”选择项目并下载设备台账或借用记录。CSV 为 UTF-8 BOM 编码，可用 Excel 打开。
+
+二、C++ 原生模式（Windows 64 位，推荐正式演示）
+
+环境：64 位 Python 3.10 以上、Edge 或 Chrome。本包已带 A 的完整实现（Common.cpp、Model.cpp、DataService.cpp）、B 的 BorrowService.h/.cpp、界面 index.html、动态库入口 Bridge.cpp、本机服务 server.py、已静态编译的 64 位 lab.dll 和 data 数据目录。
+
+1. 在本目录打开 PowerShell，执行：
+
+   python server.py data
+
+   浏览器自动打开形如 http://127.0.0.1:端口/lab 的页面，右上角显示“C++ 已连接”。若没有弹出，手动打开终端打印的地址；关闭时在终端按 Ctrl+C。
+
+2. data 目录已附带可用的初始测试数据（5 个项目、15 名人员、30 台设备、54 条借用记录，基准日 2026-12-27）。正式模式下所有录入、修改、借还、保存都会由 C++ 写入 data 下四个 CSV；演示数据不会写入该目录。联调/演示期间只用一个服务进程写入同一目录，避免覆盖。
+
+3. 如需重新生成以当天为基准的示例数据：
+
+   g++ -std=c++17 -O2 -I. tools\seed_demo.cpp Common.cpp Model.cpp DataService.cpp BorrowService.cpp -o tools\seed_demo.exe
+   .\tools\seed_demo.exe data
+
+   重新生成会覆盖 data 下的 CSV。
+
+4. 如需重新编译动态库（64 位 MinGW g++，开发时使用 D:\mingw64\bin\g++.exe）：
+
+   g++ -std=c++17 -O2 -Wall -Wextra -pedantic -static -shared BorrowService.cpp Bridge.cpp DataService.cpp Common.cpp Model.cpp -o lab.dll
+
+   不要将 A 的界面主程序 main.cpp 编入动态库。
+
+5. 保存失败时请保留服务进程，检查数据目录写入权限后点页面上的“重试保存”，避免重复提交借还。原生模式只监听 127.0.0.1，按单用户本机使用设计。
+
+三、调用关系与接口约定
+
+网页 → 本机 Python 标准库 HTTP 服务 → lab.dll → Bridge.cpp → BorrowService → DataService。
+Bridge.cpp 持有同一个 DataService 和 BorrowService；BorrowService 通过引用访问 DataService，不复制数据。server.py 负责传递参数、提供页面和下载 CSV。
+
+主要接口：
+- POST /api/read：返回项目、人员、设备、借用记录、项目统计快照及 dirty 状态；逾期提示按浏览器当地日期计算。
+- POST /api/borrow、/api/return：调用 B 的 borrowDevice、returnDevice，成功后自动 saveAll。
+- POST /api/addProject、/api/updateProject：录入/修改项目（字段 id、name、leader、desc）。
+- POST /api/addPerson、/api/updatePerson：录入/修改人员（字段 id、name、p、role、phone）。
+- POST /api/addDevice、/api/updateDevice：登记/修改设备（字段 id、name、model、p、purchase、place、state；修改时状态不由此接口改变）。
+- POST /api/save：重试保存。
+- GET /csv/0、/csv/1：分别由 BorrowService 导出设备台账和借用记录（可带 ?p=项目编号）。
+- A 的数据层契约见 DataService.h，B 的接口见 BorrowService.h 与《业务接口说明.txt》。
+
+人员须属于借入项目；日期采用 YYYY-MM-DD，到期日当天不算逾期；正常、损坏、丢失归还分别转可借用、维修中、报废。B 先更新设备状态再写借用记录，写入失败时尝试恢复；A 的 DataService 不自动改状态，允许该调用顺序。A 在维护基础信息时保护业务不变量：设备编号不可通过修改改变，有未还记录时不能换归属项目，负责人不能随人员转项目而产生悬空。
+
+四、测试与更多说明
+
+- 核心自动测试：tests/test_core.cpp（269 项，含跨项目借用、重复借用、重复归还、逾期统计、CSV 边界与损坏文件）；构建与运行命令见 README.md。
+- README.md 还包含系统架构、A 部分数据结构与算法说明、CSV 格式、测试数据和已验证的联调场景。
+- 更新记录：B 的原始演示页面仅含借还工作台；现已集成 A 的项目与人员、设备台账页面，并扩展 Bridge.cpp/server.py 提供基础信息接口。A 源文件位于本目录，不再需要另找实现。

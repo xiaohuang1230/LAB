@@ -1,0 +1,61 @@
+面向项目制的实验设备借用与管理系统
+B 部分 | 设备借还、逾期提醒、项目统计与 CSV 导出
+
+当前状态（2026-12-27）：A 已提供 Common.cpp、Model.cpp、DataService.cpp 并通过界面与动态库完成联调；A 侧数据结构、存储格式与测试说明见 README.md。本文件保留 B 接口的原始约定，其中“尚未联调”为 B 交付时的历史说明。
+
+一、A 在 C++ 主程序中直接调用时的步骤（网页联调见《使用说明》，Bridge.cpp 已负责保存）
+
+1. 将 BorrowService.h 和 BorrowService.cpp 放到 Common.h、Model.h、DataService.h 所在目录。
+2. 将 BorrowService.cpp 加入现有 C++17 编译目标。使用 CLion 时，在 CMakeLists.txt 的 add_executable 源文件列表中加入 BorrowService.cpp。
+3. A 提供 DataService、dateutil::today、dateutil::isValid 及三个 toLabel 重载的实现。
+4. 各界面共用主程序已加载的同一个 DataService。用该对象构造 BorrowService，确保 DataService 的生命周期更长。
+5. 借还成功后刷新界面，由主程序调用 data.saveAll(数据目录) 并检查返回值。若保存失败，应提示重试保存，避免重复提交借还。
+
+二、界面调用示例
+
+#include "BorrowService.h"
+
+// data 为主程序已加载的数据对象。示例编号需替换为界面实际选中的编号。
+// P02 是借入项目，U01 必须属于 P02，D01 应归属于其他项目。
+lab::Result<lab::BorrowRecord> submitBorrow(lab::DataService& data,
+                                             const std::string& dueDate) {
+    lab::BorrowService service(data);
+    return service.borrowDevice({"D01", "P02", "U01", lab::dateutil::today(), dueDate});
+}
+
+// 归还时传借用记录编号 recordId，不能传设备编号 deviceId。
+lab::Result<lab::BorrowRecord> submitReturn(lab::DataService& data,
+                                             const std::string& recordId) {
+    lab::BorrowService service(data);
+    return service.returnDevice({recordId, lab::dateutil::today(),
+                                 lab::ReturnCondition::Normal, ""});
+}
+
+调用后先检查 result.ok()。失败时显示 result.message，成功时从 result.value->recordId 取得借用记录编号。
+
+三、接口速查（service 为 BorrowService 实例）
+
+service.checkBorrow(request)         预检借用条件，返回 Status。提交借用时会再次检查。
+service.borrowDevice(request)        借出设备并新增借用记录，出借方由设备归属自动确定。
+service.returnDevice(request)        根据记录编号登记归还情况、日期及备注，同步设备状态。
+service.listRecords("P02")           查询 P02 借入和借出的全部记录。省略编号查全部项目。
+service.listRecords("P02", lab::BorrowStatus::Borrowing)  仅查未还记录。
+service.listOverdue()                返回已超过预计归还日期且仍未还的记录，供界面提示。
+service.statistics()                 返回每个项目的 ProjectStats，含无设备的项目。
+service.exportDevicesCsv("devices.csv", "P02")  导出 P02 自有及当前借入的设备。
+service.exportRecordsCsv("records.csv")         导出全部借用记录。
+
+两项导出均返回 Status，可选第二个参数为项目编号。采用带 BOM 的 UTF-8 CSV，覆盖同名文件。
+统计字段 owned 为自有总数，含已借出的设备。borrowedIn 和 lentOut 仅统计当前未还记录。
+overdueIn 为本项目逾期未归还的借入设备数，overdueOut 为借出后逾期未收回的设备数。
+同一台逾期设备会在借入、借出两方分别出现，汇总全系统时只统计一方。
+
+四、联调时需确认的约定
+
+• 日期统一使用 YYYY-MM-DD，today() 返回同一格式。预计归还日当天不算逾期。
+• B 先调用 setDeviceStatus，再调用 addBorrowRecord 或 updateBorrowRecord。写记录失败时会尝试恢复设备原状态。A 的数据层需支持此顺序，若已在记录写入时自动切换状态，双方应先统一由哪一层负责。
+• 正常归还转 Available，损坏转 Repairing。现有设备枚举没有丢失状态，B 暂将 Lost 映射为 Scrapped，记录中仍保留 Lost，需确认该处理方式。
+• 建议联调顺序为跨项目借用 → 重复借用被拒绝 → 检查双方统计 → 归还 → 重复归还被拒绝 → 保存并重新加载核对记录。
+
+B 交付时曾使用 A 的三个头文件与模拟数据层测试；现已与 A 的实际数据层（DataService.cpp/Common.cpp/Model.cpp）完成联调：跨项目借用、重复借用、统计、正常/损坏/丢失归还、重复归还、CSV 导出、保存并重启加载均已通过。
+

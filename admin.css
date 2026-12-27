@@ -1,0 +1,72 @@
+/* A 部分界面样式：沿用 B 的配色、卡片、表格和弹窗风格。 */
+.admin-filters {
+  gap: 10px;
+}
+.admin-filters select {
+  min-width: 112px;
+}
+.admin-narrow input {
+  width: 188px;
+}
+.admin-actions {
+  gap: 2px;
+}
+.admin-wrap {
+  white-space: normal;
+  min-width: 180px;
+  max-width: 360px;
+  line-height: 1.6;
+}
+.admin-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.admin-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.admin-filter-note {
+  padding: 10px 22px 2px;
+}
+.admin-role {
+  white-space: normal;
+}
+.admin-form .admin-hint {
+  margin-top: 8px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 14px;
+}
+.form-grid label {
+  min-width: 0;
+}
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+label input:disabled,
+label select:disabled {
+  background: #f3f5f9;
+  color: #6c7a90;
+  cursor: not-allowed;
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .admin-filters,
+  .admin-filters .search,
+  .admin-filters .search input,
+  .admin-filters select {
+    width: 100%;
+  }
+  .admin-filter-note {
+    padding: 10px 13px 2px;
+  }
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

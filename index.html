@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>研器 · 实验设备管理</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f7fb;
+        color: #192942;
+        font:
+          14px/1.55 "Microsoft YaHei UI",
+          "PingFang SC",
+          sans-serif;
+        --blue: #265feb;
+        --line: #e4eaf3;
+        --muted: #687994;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #dbe3ee;
+        border-radius: 8px;
+        background: white;
+        padding: 0 13px;
+        height: 38px;
+        min-width: 0;
+        outline-color: #6294fb;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button,
+      .flex,
+      nav a,
+      header,
+      .brand,
+      .tools,
+      .between,
+      .cell,
+      .tag {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      button {
+        justify-content: center;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      button:hover {
+        background: #f2f6ff;
+        color: var(--blue);
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      .primary {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+        box-shadow: 0 3px 7px #225dec20;
+      }
+      .primary:hover {
+        background: #164ccc;
+        color: white;
+      }
+      svg {
+        vertical-align: middle;
+        flex-shrink: 0;
+      }
+      aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 212px;
+        background: linear-gradient(165deg, #142845, #0b1930 85%);
+        color: white;
+        padding: 0 16px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        padding: 26px 6px 35px;
+        gap: 11px;
+        font-size: 21px;
+        line-height: 1.25;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      .brand small {
+        display: block;
+        font: 10px Arial;
+        color: #a6bada;
+        letter-spacing: 1.9px;
+        margin-top: 5px;
+      }
+      .group {
+        margin: 12px 14px;
+        color: #899ebb;
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+      nav a {
+        color: #bfd0e7;
+        border-radius: 9px;
+        padding: 12px 14px;
+        gap: 13px;
+        cursor: pointer;
+        margin: 5px 0;
+        text-decoration: none;
+      }
+      nav a.active {
+        background: #285fe9;
+        color: white;
+      }
+      nav a:hover:not(.active) {
+        background: #ffffff10;
+      }
+      .count {
+        font: 12px Arial;
+        margin-left: auto;
+        background: #ff7863;
+        color: #fff;
+        padding: 2px 7px;
+        border-radius: 20px;
+      }
+      footer {
+        margin-top: auto;
+        padding: 18px 4px 24px;
+        border-top: 1px solid #ffffff21;
+      }
+      footer button {
+        border: none;
+        background: none;
+        color: #b1c3de;
+        font-size: 12px;
+      }
+      footer button:hover {
+        background: #ffffff10;
+        color: white;
+      }
+      main {
+        margin-left: 212px;
+      }
+      header,
+      .between {
+        justify-content: space-between;
+      }
+      header {
+        height: 64px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 0 3%;
+        font-size: 13px;
+      }
+      small,
+      .muted {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .mode {
+        color: #087e6a;
+        background: #ebfaf5;
+        border-radius: 20px;
+        padding: 5px 11px;
+        font-size: 12px;
+      }
+      article {
+        padding: 26px 3% 32px;
+        max-width: 1640px;
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 25px;
+        letter-spacing: 0.4px;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      p {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 5px;
+      }
+      .tools {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin: 22px 0;
+      }
+      .card,
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 3px 7px #30456b04;
+        overflow: hidden;
+      }
+      .card {
+        position: relative;
+        padding: 18px 20px;
+        text-align: left;
+        display: block;
+        height: auto;
+        color: #52637e;
+        font-size: 13px;
+      }
+      .card strong {
+        font: 600 32px/1.2 Arial;
+        color: #162740;
+        display: block;
+        margin-top: 10px;
+      }
+      .card i,
+      .tile {
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--ink);
+        border-radius: 10px;
+        width: 36px;
+        height: 36px;
+      }
+      .card .spark {
+        position: absolute;
+        right: 7%;
+        bottom: 13px;
+        width: 42%;
+        height: 38px;
+      }
+      .bar {
+        padding: 19px 21px;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .tabs {
+        display: flex;
+        gap: 24px;
+        padding: 0 22px;
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs button {
+        border: none;
+        padding: 0 1px;
+        border-radius: 0;
+        height: 53px;
+        color: #65758f;
+      }
+      .tabs .on {
+        border-bottom: 3px solid var(--blue);
+        color: var(--blue);
+        font-weight: bold;
+      }
+      .search {
+        position: relative;
+      }
+      .search svg {
+        position: absolute;
+        top: 11px;
+        left: 12px;
+        color: #8190a8;
+      }
+      .search input {
+        padding-left: 37px;
+        width: 242px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        text-align: left;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #edf0f6;
+      }
+      th {
+        background: #f7f9fc;
+        color: #667993;
+        font-weight: 500;
+        font-size: 12px;
+      }
+      td {
+        color: #394b65;
+      }
+      th:first-child,
+      td:first-child {
+        padding-left: 22px;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 22px;
+      }
+      tr:hover td {
+        background: #fafcff;
+      }
+      .cell b {
+        display: block;
+        color: #21324a;
+        font-size: 14px;
+      }
+      .cell small {
+        font: 12px Arial;
+        letter-spacing: 0.3px;
+      }
+      .thumb {
+        width: 44px;
+        height: 40px;
+        border-radius: 8px;
+        background: #f1f5fa;
+        display: grid;
+        place-items: center;
+      }
+      .avatar {
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+        display: grid;
+        place-items: center;
+        color: #3362bf;
+        background: #e7effe;
+      }
+      .tag {
+        display: inline-flex;
+        padding: 4px 9px;
+        border-radius: 6px;
+        font-size: 12px;
+        gap: 6px;
+        background: #edf4ff;
+        color: #255fcb;
+      }
+      .late {
+        color: #d0443a;
+        background: #fff0ee;
+      }
+      .due {
+        color: #b36a06;
+        background: #fff5dd;
+      }
+      .done {
+        color: #07826c;
+        background: #e5f8f2;
+      }
+      .link {
+        background: none;
+        border: 0;
+        padding: 0 4px;
+        height: 29px;
+        font-size: 13px;
+        color: var(--blue);
+      }
+      .return {
+        color: var(--blue);
+        background: #f0f5ff;
+        border-color: #d4e1ff;
+        font-size: 13px;
+        height: 30px;
+        padding: 0 11px;
+      }
+      .pager button {
+        height: 31px;
+        min-width: 31px;
+        padding: 0 8px;
+      }
+      .empty {
+        text-align: center;
+        padding: 50px;
+        color: #77869c;
+      }
+      .chart {
+        height: 8px;
+        background: #edf2fa;
+        min-width: 85px;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .chart div {
+        height: 100%;
+        background: #4276ed;
+        border-radius: 8px;
+      }
+      dialog {
+        border: none;
+        border-radius: 16px;
+        width: 490px;
+        padding: 25px;
+        color: inherit;
+        box-shadow: 0 24px 70px #09183229;
+      }
+      dialog::backdrop {
+        background: #101e3966;
+        backdrop-filter: blur(2px);
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        margin-top: 16px;
+      }
+      label > * {
+        display: block;
+        margin-top: 6px;
+        width: 100%;
+      }
+      textarea {
+        padding: 9px;
+        height: 75px;
+      }
+      form .flex > label {
+        flex: 1;
+        min-width: 0;
+      }
+      .info {
+        background: #f4f7fc;
+        border-radius: 9px;
+        padding: 13px 16px;
+        margin: 16px 0;
+        overflow-wrap: anywhere;
+      }
+      .info .between {
+        margin: 7px 0;
+        gap: 20px;
+      }
+      .info span {
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .end {
+        justify-content: flex-end;
+        margin-top: 21px;
+      }
+      #toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        background: #142b49;
+        padding: 12px 22px;
+        border-radius: 10px;
+        z-index: 5;
+      }
+      #error {
+        color: #c03932;
+      }
+      .notice {
+        padding: 12px 18px;
+        background: #fff3dd;
+        color: #844e10;
+        margin: 14px 0;
+        border-radius: 9px;
+      }
+      @media (max-width: 1150px) {
+        aside {
+          width: 172px;
+          padding: 0 10px;
+        }
+        main {
+          margin-left: 172px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .cards {
+          gap: 9px;
+        }
+        .card {
+          padding: 13px;
+        }
+        article {
+          padding: 18px;
+        }
+        td,
+        th {
+          padding: 12px 8px;
+        }
+        .avatar {
+          display: none;
+        }
+      }
+      @media (max-width: 900px) {
+        aside {
+          position: static;
+          width: auto;
+          padding: 8px 12px;
+        }
+        .brand,
+        .group,
+        footer,
+        header .crumb {
+          display: none;
+        }
+        nav {
+          display: flex;
+          overflow: auto;
+        }
+        nav a {
+          white-space: nowrap;
+          font-size: 13px;
+          padding: 9px;
+          gap: 5px;
+        }
+        main {
+          margin: 0;
+        }
+        header {
+          height: 45px;
+        }
+        .cards {
+          grid-template-columns: 1fr 1fr;
+          margin: 14px 0;
+        }
+        .card strong {
+          font-size: 25px;
+        }
+        .bar,
+        article {
+          padding: 13px;
+        }
+        .title {
+          flex-wrap: wrap;
+          gap: 13px;
+        }
+        .tabs {
+          overflow: auto;
+          gap: 15px;
+        }
+        .bar .tools,
+        .search,
+        .search input {
+          width: 100%;
+        }
+        .card i {
+          width: 27px;
+          height: 27px;
+        }
+        .card .spark {
+          height: 27px;
+        }
+        h1 {
+          font-size: 21px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <svg width="38" height="42" viewBox="0 0 40 44">
+          <path fill="#65d7ff" d="M20 1 39 11 20 21 1 11Z" />
+          <path fill="#518bff" d="M1 14 18 24V43L1 33Z" />
+          <path fill="#3261ef" d="M39 14 22 24V43L39 33Z" />
+          <path stroke="#fff" stroke-width="3" fill="none" d="M10 6 29 16V27" />
+        </svg>
+        <div>研器管理<small>LAB ASSETS</small></div>
+      </div>
+      <nav></nav>
+      <footer></footer>
+    </aside>
+    <main>
+      <header></header>
+      <article></article>
+    </main>
+    <dialog></dialog>
+    <div id="toast" hidden></div>
+    <script src="admin.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        modal = $("dialog"),
+        esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"']/g,
+            (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+          );
+      const paths = {
+        desk: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        records: "M5 3h14v18H5z M9 8h6M9 12h6M9 16h4",
+        bell: "M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z M10 20q2 3 4 0",
+        stats: "M4 20V10h3v10z M11 20V4h3v16z M18 20v-7h3v7z",
+        export: "M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5",
+        plus: "M12 5v14M5 12h14",
+        search: "M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5",
+        date: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
+        close: "M6 6l12 12M6 18 18 6",
+        clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+        check: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6",
+        box: "M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M8 4l9 5",
+        reset: "M4 5v6h6M4 11a8.3 8.3 0 1 1 2 7",
+        right: "M9 6l6 6-6 6",
+        left: "M15 6l-6 6 6 6",
+        folder: "M3 6h7l2 3h9v11H3z",
+        team: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6M17 13a5 5 0 0 1 5 5v2",
+        ledger: "M4 5h10l4 4v10H4z M14 5v4h4 M8 13h6M8 16h4",
+      };
+      function icon(k, w = 18) {
+        return (
+          '<svg aria-hidden="true" width="' +
+          w +
+          '" height="' +
+          w +
+          '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          paths[k] +
+          '"/></svg>'
+        );
+      }
+      const native = location.protocol === "http:" && location.pathname === "/lab",
+        key = "lab-b-v3",
+        pad = (n) => String(n).padStart(2, "0");
+      function day(n = 0) {
+        let d = new Date();
+        d.setDate(d.getDate() + n);
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      let today = day(),
+        db,
+        view = 0,
+        tab = 0,
+        project = "",
+        kw = "",
+        page = 1,
+        timer,
+        dirty = false;
+      const names = [
+        "数字示波器",
+        "工业相机",
+        "激光雷达",
+        "直流稳压电源",
+        "机械臂",
+        "信号发生器",
+        "深度相机",
+        "电子天平",
+        "红外热像仪",
+        "数字万用表",
+      ];
+      function seed() {
+        let projects = ["智能感知", "机器人控制", "嵌入式系统", "机器视觉", "移动导航"].map((name, i) => ({
+            id: "P0" + (i + 1),
+            name,
+          })),
+          people = "陈思远 林悦 王子涵 许清扬 周明 何嘉宁 李一帆 宋雨桐 张航 苏晨 郑宇 吴晓彤 赵凯 徐然 高逸"
+            .split(" ")
+            .map((name, i) => ({ id: "U" + (i + 1), name, p: projects[i % 5].id })),
+          devices = Array.from({ length: 30 }, (_, i) => ({
+            id: "EQ-" + String(i + 1).padStart(3, "0"),
+            name: names[i % 10],
+            p: projects[i % 5].id,
+            model: ["DS1102", "MV-CA", "A2M8", "DP832", "ER-6", "DG1022", "D435", "BSA", "T20", "UT61"][
+              i % 10
+            ],
+            place: "实验室 " + (301 + (i % 5)),
+            state: 0,
+          })),
+          records = Array.from({ length: 54 }, (_, i) => {
+            let a = i < 14,
+              d = devices[a ? i : (i - 14) % 30],
+              u = people[(i + (a ? 1 + (i % 4) : 2 + (i % 3))) % 15],
+              end = a
+                ? [-4, -2, -1, 0, 0, 1, 2, 3, 4, 6, 7, 8, 9, 11][i]
+                : i >= 28 && i < 44
+                  ? -1 - Math.floor((43 - i) / 2)
+                  : -23 - Math.floor((53 - i) / 4);
+            if (a) d.state = 1;
+            return {
+              id: "BR-" + (1054 - i),
+              d: d.id,
+              l: d.p,
+              p: u.p,
+              u: u.id,
+              start: day(a ? -12 + (i % 9) : end - 5),
+              due: day(end),
+              back: a ? "" : day(end),
+              cond: a ? 0 : 1,
+              note: "",
+            };
+          });
+        return Admin.seed({ projects, people, devices, records });
+      }
+      function save() {
+        localStorage.setItem(key, JSON.stringify(db));
+      }
+      function toast(s) {
+        $("#toast").textContent = s;
+        $("#toast").hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("#toast").hidden = true), 3200);
+      }
+      const get = (a, id) => db[a].find((x) => x.id === id) || { name: id },
+        pn = (id) => get("projects", id).name,
+        dev = (id) => get("devices", id),
+        person = (id) => get("people", id).name;
+      const status = (r) => (r.back ? 3 : r.due < today ? 2 : r.due === today ? 1 : 0);
+      const days = (r) => Math.round((Date.parse(today) - Date.parse(r.due)) / 86400000);
+      function badge(r) {
+        let s = status(r);
+        return (
+          '<span class="tag ' +
+          ["", "due", "late", "done"][s] +
+          '"><i class="dot"></i>' +
+          ["借用中", "今日到期", "逾期 " + days(r) + " 天", "已归还"][s] +
+          "</span>"
+        );
+      }
+      function thumb(d) {
+        let n = names.indexOf(d.name),
+          shape =
+            n === 1 || n === 6 || n === 8
+              ? '<rect x="6" y="9" width="30" height="21" rx="4" fill="#364761"/><circle cx="26" cy="20" r="11" fill="#8192a6"/><circle cx="26" cy="20" r="8" fill="#112742"/><circle cx="26" cy="20" r="4" fill="#3875a7"/><circle cx="24" cy="18" r="2" fill="#bdeafa"/>'
+              : n === 2
+                ? '<rect x="6" y="9" width="32" height="20" rx="6" fill="#283953"/><rect x="6" y="19" width="32" height="4" fill="#24bdd0"/><ellipse cx="22" cy="9" rx="16" ry="5" fill="#51627a"/><ellipse cx="22" cy="8" rx="9" ry="3" fill="#1e3349"/>'
+                : n === 4
+                  ? '<path d="M7 32h20M16 30V20L9 9l19-2 6 10" stroke="#ef9329" stroke-width="7" fill="none"/><g fill="#354259"><circle cx="9" cy="9" r="4"/><circle cx="16" cy="20" r="4"/><path d="M31 17h8v5h-8zM6 31h22v4H6z"/></g>'
+                  : '<rect x="2" y="7" width="40" height="26" rx="4" fill="#96a8bf"/><rect x="2" y="6" width="39" height="24" rx="3" fill="#d0dae4"/><rect x="5" y="9" width="23" height="17" rx="2" fill="#193451"/><path d="M6 19h5l3-6 4 10 4-7 4 2" stroke="' +
+                    (n % 2 ? "#ffbe47" : "#51ebcb") +
+                    '" stroke-width="1.6" fill="none"/><circle cx="34" cy="14" r="4" fill="#657b92"/><circle cx="32" cy="23" r="2" fill="#2374b5"/><circle cx="37" cy="23" r="2" fill="#e87861"/>';
+        return (
+          '<div class="cell"><div class="thumb"><svg width="36" viewBox="0 0 44 38">' +
+          shape +
+          "</svg></div><div><b>" +
+          esc(d.name) +
+          "</b><small>" +
+          esc(d.id) +
+          "</small></div></div>"
+        );
+      }
+      const titles = ["借还工作台", "借用记录", "逾期提醒", "项目统计", "数据导出"],
+        icons = ["desk", "records", "bell", "stats", "export"];
+      function go(i, t = 0) {
+        view = i;
+        page = 1;
+        kw = project = "";
+        tab = t;
+        if (i >= 5) Admin.reset(i);
+        render();
+      }
+      function options(items, sel = "") {
+        return items
+          .map(
+            (x) => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(x.name)}</option>`,
+          )
+          .join("");
+      }
+      function pick() {
+        return `<select aria-label="项目筛选" onchange="project=this.value;page=1;render()"><option value="">全部项目</option>${options(db.projects, project)}</select>`;
+      }
+      function spark(values, color, i) {
+        const hi = Math.max(...values, 1),
+          lo = Math.min(...values, 0),
+          points = values.map((v, k) => k * 10 + "," + (32 - (27 * (v - lo)) / (hi - lo))).join(" ");
+        return `<svg class="spark" viewBox="0 0 100 38" preserveAspectRatio="none"><defs><linearGradient id="g${i}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".23"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs><polygon points="0,38 ${points} 100,38" fill="url(#g${i})"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      }
+      function cards() {
+        return (
+          '<div class="cards">' +
+          ["当前借用", "今日到期", "逾期未还", "累计归还"]
+            .map((name, i) => {
+              const color = ["#326df6", "#de870c", "#e15c51", "#0aa588"][i],
+                values = Array.from({ length: 11 }, (_, j) => {
+                  let date = day(j - 10);
+                  return db.records.filter((r) => {
+                    let open = r.start <= date && (!r.back || r.back > date);
+                    return [open, open && r.due === date, open && r.due < date, r.back && r.back <= date][i];
+                  }).length;
+                });
+              return `<button title="近 11 天每日数量 · 点击查看记录" class="card" onclick="${["go(0)", "go(0,1)", "go(2)", "go(1,2)"][i]}" style="--ink:${color};--bg:${color}13"><div class="flex"><i>${icon(["box", "clock", "bell", "check"][i], 20)}</i>${name}</div><strong>${values[10]}</strong>${spark(values, color, i)}</button>`;
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+      function render() {
+        today = day();
+        let late = db.records.filter((r) => status(r) === 2).length;
+        if (view >= 5) return Admin.render(view);
+        $("nav").innerHTML =
+          Admin.nav(view) +
+          titles
+          .map(
+            (name, i) =>
+              `${i === 0 ? '<div class="group">设备流转</div>' : i === 3 ? '<div style="margin-top:30px" class="group">数据管理</div>' : ""}<a href="#${icons[i]}" class="${view === i ? "active" : ""}" onclick="go(${i});return false">${icon(icons[i])}${name}${i === 2 && late ? '<span class="count">' + late + "</span>" : ""}</a>`,
+          )
+          .join("");
+        $("footer").innerHTML = native
+          ? '<button onclick="location.reload()">' + icon("reset") + "刷新数据</button>"
+          : '<button onclick="resetDemo()">' + icon("reset", 15) + "重置演示数据</button>";
+        $("header").innerHTML =
+          `<div class="flex crumb"><span class="muted">实验设备管理系统</span>${icon("right", 14)}${titles[view]}</div><div class="tools"><span class="flex muted">${icon("date", 16)}${today}　星期${"日一二三四五六"[new Date().getDay()]}</span><span class="mode flex" onclick="if(!native&&innerWidth<=900)resetDemo()"><i class="dot"></i>${native ? "C++ 已连接" : "演示模式"}</span></div>`;
+        $("article").innerHTML =
+          `<div class="between title"><div><h1>${titles[view]}</h1><p>${["查看在借设备，办理跨项目借用与归还", "按项目查询设备流转和归还情况", "当前有 " + late + " 台设备逾期未还，按逾期天数排序", "按设备归属和当前借用情况汇总", "选择项目，下载可用 Excel 打开的 CSV 文件"][view]}</p></div><div class="tools">${view < 3 ? '<button onclick="go(4)">' + icon("export", 16) + '导出数据</button><button class="primary" onclick="borrow()">' + icon("plus") + "登记借用</button>" : ""}</div></div>${dirty ? '<div class="notice">当前更改尚未保存，请检查存储权限。<button onclick="retry()">重试保存</button></div>' : ""}${view === 0 || view === 3 ? cards() : "<br>"}<section class="panel" id="panel"></section>`;
+        if (view === 3) return stats();
+        if (view === 4) return exportsPage();
+        const tabs = view === 0 ? ["全部在借", "今日到期", "逾期未还"] : ["全部记录", "未归还", "已归还"];
+        $("#panel").innerHTML =
+          `<div class="between bar"><h2>${["待归还设备", "记录明细", "逾期清单"][view]}</h2><div class="tools"><div class="search">${icon("search", 16)}<input type="search" placeholder="搜索设备、编号或借用人" value="${esc(kw)}" oninput="kw=this.value;page=1;rows()"></div>${pick()}</div></div>${view === 2 ? "" : '<div class="tabs">' + tabs.map((s, i) => `<button class="${i === tab ? "on" : ""}" onclick="tab=${i};page=1;render()">${s}</button>`).join("") + "</div>"}<div id="rows"></div>`;
+        rows();
+      }
+      function rows() {
+        const filtered = db.records
+          .map((r, i) => ({ ...r, i }))
+          .filter(
+            (r) =>
+              (!project || [r.p, r.l].includes(project)) &&
+              [dev(r.d).name, r.d, r.id, person(r.u), r.u, dev(r.d).model]
+                .join(" ")
+                .toLowerCase()
+                .includes(kw.trim().toLowerCase()) &&
+              (view === 2
+                ? status(r) === 2
+                : view === 0
+                  ? !r.back && (!tab || status(r) === tab)
+                  : !tab || (tab === 1 ? !r.back : r.back)),
+          )
+          .sort((a, b) =>
+            view === 1
+              ? b.start.localeCompare(a.start) || b.id.localeCompare(a.id)
+              : a.due.localeCompare(b.due),
+          );
+        let max = Math.max(1, Math.ceil(filtered.length / 8));
+        $("#rows").innerHTML =
+          `<div class="scroll"><table><thead><tr>${["设备信息", "借用人", "出借项目", "借入项目", "借用日期", "预计归还", "状态", "操作"].map((h) => "<th>" + h + "</th>").join("")}</tr></thead><tbody>${filtered
+            .slice((page - 1) * 8, page * 8)
+            .map(
+              (r) =>
+                `<tr><td>${thumb(dev(r.d))}</td><td><div class="flex"><span class="avatar">${esc(person(r.u)[0])}</span>${esc(person(r.u))}</div></td><td>${esc(pn(r.l))}</td><td>${esc(pn(r.p))}</td><td>${esc(r.start)}</td><td>${esc(r.due)}</td><td>${badge(r)}</td><td><div class="flex">${r.back ? "" : '<button class="return" onclick="giveBack(' + r.i + ')">归还</button>'}<button class="link" onclick="detail(${r.i})">详情</button></div></td></tr>`,
+            )
+            .join(
+              "",
+            )}</tbody></table></div>${filtered.length ? "" : '<div class="empty">没有符合条件的记录</div>'}<div class="between bar pager"><small>共 ${filtered.length} 条记录</small><div class="flex"><button aria-label="上一页" ${page === 1 ? "disabled" : ""} onclick="page--;rows()">${icon("left", 14)}</button>${Array.from(
+            { length: max },
+            (_, i) => i + 1,
+          )
+            .filter((n) => Math.abs(n - page) < 3)
+            .map(
+              (n) =>
+                `<button class="${page === n ? "primary" : ""}" onclick="page=${n};rows()">${n}</button>`,
+            )
+            .join(
+              "",
+            )}<button aria-label="下一页" ${page >= max ? "disabled" : ""} onclick="page++;rows()">${icon("right", 14)}</button></div></div>`;
+      }
+      function stats() {
+        let data = db.projects.map((p) => {
+          let a = db.records.filter((r) => !r.back && r.p === p.id),
+            b = db.records.filter((r) => !r.back && r.l === p.id);
+          return [
+            p.name,
+            ...(p.stats || [
+              db.devices.filter((d) => d.p === p.id).length,
+              a.length,
+              b.length,
+              a.filter((r) => status(r) === 2).length,
+              b.filter((r) => status(r) === 2).length,
+            ]),
+          ];
+        });
+        let max = Math.max(1, ...data.map((a) => a[2]));
+        $("#panel").innerHTML =
+          `<div class="bar between"><h2>项目设备分布</h2><button onclick="downloadCsv(2)">${icon("export")}导出统计</button></div><div class="scroll"><table><thead><tr>${statHeaders.map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${data.map((a) => "<tr>" + a.map((v, i) => "<td>" + esc(v) + (i === 2 ? '<div class="chart"><div style="width:' + (v * 100) / max + '%"></div></div>' : "") + "</td>").join("") + "</tr>").join("")}</tbody></table></div><p class="bar">自有总数包含已借出的设备。逾期应还按借入方统计，逾期待收按出借方统计。</p>`;
+        return data;
+      }
+      const statHeaders = ["项目名称", "自有总数", "当前借入", "当前借出", "逾期应还", "逾期待收"];
+      function exportsPage() {
+        $("#panel").innerHTML =
+          `<div class="bar between"><h2>导出范围</h2>${pick()}</div>${["设备台账", "借用记录"].map((n, i) => `<div class="between bar" style="border-top:1px solid var(--line)"><div><h3>${n}</h3><p>${i ? "含借入与借出、已归还记录和归还备注" : "含项目自有设备和当前借入设备"}</p></div><button class="primary" onclick="downloadCsv(${i})">${icon("export")}下载 CSV</button></div>`).join("")}`;
+      }
+      const conditions = ["未归还", "正常", "损坏", "丢失"],
+        states = ["可借用", "借出中", "维修中", "已报废"];
+      function downloadCsv(i) {
+        if (native && i !== 2) {
+          fetch("/csv/" + i + "?p=" + encodeURIComponent(project))
+            .then(async (res) => {
+              if (!res.ok) throw Error("导出失败");
+              if (res.headers.get("content-type").includes("json")) throw Error((await res.json()).error);
+              let a = document.createElement("a");
+              a.download = ["设备台账", "借用记录"][i] + "_" + today + ".csv";
+              a.href = URL.createObjectURL(await res.blob());
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+            })
+            .catch((err) => toast(err.message));
+          return;
+        }
+        let rows =
+          i === 2
+            ? [statHeaders, ...stats()]
+            : i
+              ? [
+                  [
+                    "记录编号",
+                    "设备编号",
+                    "设备",
+                    "出借项目",
+                    "借入项目",
+                    "借用人",
+                    "借用日期",
+                    "预计归还",
+                    "实际归还",
+                    "归还情况",
+                    "备注",
+                    "逾期未还",
+                  ],
+                  ...db.records
+                    .filter((r) => !project || [r.l, r.p].includes(project))
+                    .map((r) => [
+                      r.id,
+                      r.d,
+                      dev(r.d).name,
+                      pn(r.l),
+                      pn(r.p),
+                      person(r.u),
+                      r.start,
+                      r.due,
+                      r.back,
+                      conditions[r.cond],
+                      r.note,
+                      status(r) === 2 ? "是" : "否",
+                    ]),
+                ]
+              : [
+                  [
+                    "设备编号",
+                    "设备",
+                    "型号",
+                    "归属项目",
+                    "存放位置",
+                    "状态",
+                    "借入项目",
+                    "借用人",
+                    "预计归还",
+                  ],
+                  ...db.devices.flatMap((d) => {
+                    let r = db.records.find((r) => r.d === d.id && !r.back);
+                    return !project || d.p === project || r?.p === project
+                      ? [
+                          [
+                            d.id,
+                            d.name,
+                            d.model,
+                            pn(d.p),
+                            d.place,
+                            states[d.state],
+                            r ? pn(r.p) : "",
+                            r ? person(r.u) : "",
+                            r?.due || "",
+                          ],
+                        ]
+                      : [];
+                  }),
+                ];
+        let csv = rows
+          .map((row) =>
+            row
+              .map((v) => '"' + (/^\s*[=+@-]/.test(v) ? "'" : "") + String(v).replaceAll('"', '""') + '"')
+              .join(","),
+          )
+          .join("\r\n");
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
+        a.download = ["设备台账", "借用记录", "项目统计"][i] + "_" + today + ".csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+      function popup(title, body, action, cb) {
+        if (modal.open) modal.close();
+        modal.innerHTML = `<form><div class="between"><h2>${title}</h2><button type="button" class="link" aria-label="关闭" onclick="modal.close()">${icon("close")}</button></div>${body}<p id="error" role="alert"></p><div class="flex end"><button type="button" onclick="modal.close()">${action ? "取消" : "关闭"}</button>${action ? '<button class="primary">' + action + "</button>" : ""}</div></form>`;
+        $("form").onsubmit = async (e) => {
+          e.preventDefault();
+          if (!cb) return;
+          let btn = $("form .primary");
+          btn.disabled = true;
+          try {
+            await cb(Object.fromEntries(new FormData(e.target)));
+          } catch (err) {
+            $("#error").textContent = err.message;
+          } finally {
+            btn.disabled = false;
+          }
+        };
+        modal.showModal();
+      }
+      function borrow() {
+        let ds = db.devices.filter((d) => !d.state && !db.records.some((r) => r.d === d.id && !r.back));
+        if (!ds.length) return toast("没有可借设备");
+        popup(
+          "登记借用",
+          `<label>可借设备<select required name="d" onchange="syncProject()">${options(ds.map((d) => ({ ...d, name: d.id + " · " + d.name + " " + d.model })))}</select></label><p id="owner"></p><label>借入项目<select required name="p" onchange="syncPerson()"></select></label><label>借用人<select required name="u"></select></label><div class="flex"><label>借用日期<input type="date" name="start" value="${today}" max="${today}" required></label><label>预计归还日期<input type="date" name="due" value="${day(7)}" required></label></div>`,
+          "确认借用",
+          (v) => {
+            if (v.start > v.due) throw Error("预计归还日期不能早于借用日期");
+            if (db.records.some((r) => r.d === v.d && (!r.back || r.back > v.start)))
+              throw Error("与已有借用记录冲突");
+            return commit("borrow", v, () => {
+              dev(v.d).state = 1;
+              db.records.unshift({
+                ...v,
+                id: "BR-" + (1001 + db.records.length),
+                l: dev(v.d).p,
+                back: "",
+                cond: 0,
+                note: "",
+              });
+            });
+          },
+        );
+        syncProject();
+      }
+      function syncProject() {
+        let d = dev($("[name=d]").value);
+        $("#owner").textContent = "出借项目 · " + pn(d.p) + "　" + d.place;
+        $("[name=p]").innerHTML = options(db.projects.filter((x) => x.id !== d.p));
+        syncPerson();
+      }
+      function syncPerson() {
+        let a = db.people.filter((x) => x.p === $("[name=p]").value);
+        $("[name=u]").innerHTML =
+          options(a.map((x) => ({ ...x, name: x.name + " · " + x.id }))) ||
+          '<option value="">项目暂无人员</option>';
+      }
+      function info(pairs) {
+        return (
+          '<div class="info">' +
+          pairs.map(([k, v]) => `<div class="between"><span>${k}</span>${esc(v)}</div>`).join("") +
+          "</div>"
+        );
+      }
+      function detail(i) {
+        let r = db.records[i];
+        popup(
+          "记录详情",
+          `<br><div class="between">${thumb(dev(r.d))}${badge(r)}</div>` +
+            info([
+              ["记录编号", r.id],
+              ["出借项目", pn(r.l)],
+              ["借入项目", pn(r.p)],
+              ["借用人", person(r.u)],
+              ["借用日期", r.start],
+              ["预计归还", r.due],
+              ["实际归还", r.back || "—"],
+              ["归还情况", conditions[r.cond]],
+              ["归还备注", r.note || "—"],
+            ]),
+          r.back ? "" : "办理归还",
+          () => giveBack(i),
+        );
+      }
+      function giveBack(i) {
+        let r = db.records[i];
+        popup(
+          "登记归还",
+          "<br>" +
+            thumb(dev(r.d)) +
+            info([
+              ["借用人", person(r.u)],
+              ["借入项目", pn(r.p)],
+              ["预计归还", r.due],
+            ]) +
+            `<label>实际归还日期<input type="date" name="back" required min="${esc(r.start)}" max="${today}" value="${today}"></label><label>归还情况<select name="cond"><option value="1">正常 · 恢复可借用</option><option value="2">损坏 · 转入维修</option><option value="3">丢失 · 按报废停用</option></select></label><label>归还备注<textarea name="note" maxlength="500" placeholder="可填写设备状况或异常说明"></textarea></label>`,
+          "确认归还",
+          (v) => {
+            if (r.back) throw Error("已归还");
+            return commit("return", { ...v, id: r.id }, () => {
+              Object.assign(r, v, { cond: +v.cond });
+              dev(r.d).state = [0, 0, 2, 3][v.cond];
+            });
+          },
+        );
+      }
+      async function api(op, v = {}) {
+        let response = await fetch("/api/" + op, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Lab": "1" },
+          body: JSON.stringify(v),
+        });
+        let x = await response.json();
+        if (x.error) throw Error(x.error);
+        db = x;
+        dirty = !!x.dirty;
+      }
+      async function commit(op, v, fn) {
+        if (native) await api(op, v);
+        else {
+          if (localStorage.getItem(key) !== snapshot) throw Error("数据已在其他窗口更新，请刷新页面");
+          fn();
+          retrySave();
+        }
+        modal.close();
+        go(op === "borrow" ? 1 : 0, op === "borrow" ? 1 : 0);
+        toast(dirty ? "更改尚未保存" : op === "borrow" ? "借用登记成功" : "已归还，设备状态已更新");
+      }
+      let snapshot;
+      function retrySave() {
+        try {
+          save();
+          snapshot = JSON.stringify(db);
+          dirty = false;
+        } catch {
+          dirty = true;
+        }
+      }
+      async function retry() {
+        try {
+          if (native) await api("save");
+          else retrySave();
+          render();
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      function resetDemo() {
+        popup(
+          "重置演示数据",
+          "<p>将清除本浏览器内的演示操作，恢复 30 台设备与 54 条借用记录。</p>",
+          "确认重置",
+          () => {
+            db = seed();
+            retrySave();
+            modal.close();
+            go(0);
+          },
+        );
+      }
+      async function init() {
+        try {
+          if (native) await api("read");
+          else {
+            snapshot = localStorage.getItem(key);
+            db = snapshot ? JSON.parse(snapshot) : seed();
+            if (!snapshot) retrySave();
+          }
+          render();
+        } catch (e) {
+          $("article").textContent = "无法读取数据，请检查浏览器本地存储或数据服务。" + e.message;
+        }
+      }
+      init();
+    </script>
+  </body>
+</html>
